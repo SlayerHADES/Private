@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Teacher, ClassSession } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
 import QRCode from 'qrcode';
+import pool from '@/db'; // Import the database pool
 
 export const TeacherDashboard: React.FC = () => {
   const { user, logout } = useAuth();
@@ -13,6 +14,7 @@ export const TeacherDashboard: React.FC = () => {
   const [activeSession, setActiveSession] = useState<string | null>(null);
   const [qrValue, setQrValue] = useState<string>('');
   const [qrImage, setQrImage] = useState<string>('');
+  const [reportSession, setReportSession] = useState<ClassSession | null>(null);
 
   // Mock data for today's sessions
   const todaySessions: ClassSession[] = [
@@ -26,7 +28,7 @@ export const TeacherDashboard: React.FC = () => {
       endTime: '10:30',
       room: 'Room 101',
       status: 'completed',
-      attendees: ['std1', 'std2', 'std3']
+      attendees: ['Kshitij Jaiswal', 'Mayank Singh', 'Medhansh Vibhu', 'Manika Pathak', 'Anushkaa Dwary', 'Paranjay Senapati']
     },
     {
       id: '2',
@@ -248,7 +250,7 @@ export const TeacherDashboard: React.FC = () => {
                       )}
                       
                       {session.status === 'completed' && (
-                        <Button variant="outline">
+                        <Button variant="outline" onClick={() => setReportSession(session)}>
                           <BarChart3 className="w-4 h-4 mr-2" />
                           View Report
                         </Button>
@@ -345,6 +347,37 @@ export const TeacherDashboard: React.FC = () => {
           </div>
         </div>
       </main>
+
+      {/* Report Modal */}
+      {reportSession && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="bg-white rounded-lg p-6 shadow-lg w-full max-w-md">
+            <h2 className="text-lg font-semibold mb-2">
+              Report: {reportSession.courseName}
+            </h2>
+            <p className="mb-1 text-sm text-muted-foreground">
+              {reportSession.courseCode} | {reportSession.startTime} - {reportSession.endTime}
+            </p>
+            <p className="mb-1 text-sm text-muted-foreground">
+              Room: {reportSession.room}
+            </p>
+            <p className="mb-3 text-sm text-muted-foreground">
+              Teacher: {reportSession.teacherName}
+            </p>
+            <div className="mb-3">
+              <strong>Attendees:</strong>
+              <ul className="list-disc list-inside">
+                {(reportSession.attendees ?? []).map((att, idx) => (
+                  <li key={idx}>{att}</li>
+                ))}
+              </ul>
+            </div>
+            <Button className="mt-2 w-full" onClick={() => setReportSession(null)}>
+              Close
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
